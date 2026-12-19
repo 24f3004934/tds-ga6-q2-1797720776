@@ -1,0 +1,22 @@
+import requests
+from bs4 import BeautifulSoup
+import json
+
+url = "https://sanand0.github.io/tds-data/chart/"
+res = requests.get(url)
+soup = BeautifulSoup(res.text, 'html.parser')
+
+# Extract assignment ID and values
+assignment = soup.find('div', {'id': 'chart'}).get('data-id', 'test')
+values = {}
+for row in soup.find_all('tr'):
+    cols = row.find_all('td')
+    if len(cols) >= 2:
+        date = cols[0].text.strip()
+        val = int(float(cols[1].text.strip()))
+        values[date] = val
+
+output = {"assignment": assignment, "values": values}
+print(json.dumps(output))
+with open("report.json", "w") as f:
+    json.dump(output, f)
